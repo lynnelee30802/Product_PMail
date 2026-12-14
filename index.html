@@ -11,6 +11,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
   <style>
+    /* ===== 顏色變數：對外＝藍色、對內＝橘色 ===== */
+    :root {
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: rgba(37, 99, 235, 0.15);
+      --accent-shadow: rgba(37, 99, 235, 0.25);
+    }
+
+    body.mode-internal {
+      --accent: #ea580c;
+      --accent-hover: #c2410c;
+      --accent-soft: rgba(234, 88, 12, 0.15);
+      --accent-shadow: rgba(234, 88, 12, 0.25);
+    }
+
     /* ===== 基本版型設定（Mobile First） ===== */
     * {
       box-sizing: border-box;
@@ -33,23 +48,75 @@
       background: #ffffff;
       border-radius: 12px;
       box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+      border-top: 4px solid var(--accent);
+      transition: border-color 0.2s ease;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 4px;
     }
 
     h1 {
-      margin: 0 0 4px;
+      margin: 0;
       font-size: 22px;
       font-weight: 700;
       letter-spacing: 0.03em;
       color: #1f2933;
     }
 
+    .mode-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
     .subtitle {
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       color: #6b7280;
       font-size: 13px;
     }
 
-    /* ===== 表單區塊：改為單欄垂直排版 ===== */
+    /* ===== 對內／對外切換鈕 ===== */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      margin-bottom: 18px;
+      background: #f3f4f6;
+      border-radius: 999px;
+    }
+
+    .mode-switch button {
+      background: transparent;
+      color: #6b7280;
+      box-shadow: none;
+      padding: 9px 10px;
+    }
+
+    .mode-switch button:hover {
+      background: #e5e7eb;
+      transform: none;
+    }
+
+    .mode-switch button[aria-pressed="true"] {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 3px 10px var(--accent-shadow);
+    }
+
+    /* 只在某一種模式出現的欄位 */
+    body:not(.mode-internal) .internal-only {
+      display: none;
+    }
+
+    /* ===== 表單區塊：單欄垂直排版 ===== */
     .form-grid {
       display: flex;
       flex-direction: column;
@@ -77,6 +144,7 @@
     }
 
     input[type="text"],
+    select,
     textarea {
       border-radius: 10px;
       border: 1px solid #d1d5db;
@@ -87,6 +155,7 @@
       resize: vertical;
       min-height: 42px;
       background-color: #f9fafb;
+      color: #333;
     }
 
     textarea {
@@ -95,10 +164,11 @@
     }
 
     input[type="text"]:focus,
+    select:focus,
     textarea:focus {
       outline: none;
-      border-color: #2563eb;
-      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
       background-color: #ffffff;
     }
 
@@ -108,7 +178,7 @@
       font-size: 13px;
     }
 
-    /* ===== 區段標題（讓手機使用者更有段落感） ===== */
+    /* ===== 區段標題 ===== */
     .section-title {
       margin-top: 6px;
       margin-bottom: 4px;
@@ -119,7 +189,7 @@
       letter-spacing: 0.08em;
     }
 
-    /* ===== 按鈕區（Mobile 友善） ===== */
+    /* ===== 按鈕 ===== */
     .actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -133,6 +203,7 @@
       padding: 10px 14px;
       font-size: 14px;
       font-weight: 600;
+      font-family: inherit;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -143,15 +214,14 @@
     }
 
     button.primary {
-      background: #2563eb;
+      background: var(--accent);
       color: #ffffff;
-      box-shadow: 0 5px 14px rgba(37, 99, 235, 0.25);
+      box-shadow: 0 5px 14px var(--accent-shadow);
     }
 
     button.primary:hover {
-      background: #1d4ed8;
+      background: var(--accent-hover);
       transform: translateY(-1px);
-      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
     }
 
     button.secondary {
@@ -168,6 +238,15 @@
       box-shadow: none;
     }
 
+    button:disabled,
+    button:disabled:hover {
+      background: #f3f4f6;
+      color: #9ca3af;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
     /* ===== 輸出區塊 ===== */
     .output-card {
       border-radius: 12px;
@@ -181,6 +260,30 @@
       font-weight: 600;
       margin-bottom: 6px;
       color: #111827;
+    }
+
+    .notice {
+      font-size: 12px;
+      line-height: 1.5;
+      border-radius: 8px;
+      padding: 7px 10px;
+      margin-bottom: 8px;
+    }
+
+    .notice[hidden] {
+      display: none;
+    }
+
+    .notice-warn {
+      background: #fef9c3;
+      color: #854d0e;
+      border: 1px solid #fde68a;
+    }
+
+    .notice-stale {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
     }
 
     .output-subject {
@@ -208,6 +311,10 @@
       overflow-y: auto;
     }
 
+    .output-body.is-stale {
+      opacity: 0.45;
+    }
+
     .output-empty {
       font-size: 12px;
       color: #9ca3af;
@@ -232,6 +339,8 @@
     .copy-btn-row {
       display: flex;
       justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
     }
 
     .copy-btn-row button {
@@ -273,20 +382,25 @@
       .copy-hint {
         margin-right: auto;
       }
-
-      .status-text {
-        min-width: 120px;
-      }
     }
   </style>
 </head>
 
 <body>
   <div class="app-container">
-    <h1>PMail</h1>
-    <div class="subtitle">PM 發信小幫手｜一鍵生成專業、條理清晰的專案進度回報 Email</div>
+    <div class="title-row">
+      <h1>PMail</h1>
+      <span class="mode-badge" id="modeBadge">對外版</span>
+    </div>
+    <div class="subtitle">PM 發信小幫手｜填好重點，一鍵產生條理清楚的專案進度回報 Email</div>
 
-    <!-- ===== 輸入區：基本資訊與專案內容 ===== -->
+    <!-- ===== 對內／對外切換 ===== -->
+    <div class="mode-switch" role="group" aria-label="信件對象">
+      <button type="button" data-mode="external" aria-pressed="true">🤝 對外（客戶）</button>
+      <button type="button" data-mode="internal" aria-pressed="false">🏢 對內（團隊）</button>
+    </div>
+
+    <!-- ===== 輸入區 ===== -->
     <div class="form-grid">
       <div class="section-title">基本資訊</div>
 
@@ -296,24 +410,39 @@
           專案名稱
           <span class="hint">（例如：企業內部系統優化專案）</span>
         </label>
-        <input
-          type="text"
-          id="projectName"
-          placeholder="請輸入專案名稱"
-        />
+        <input type="text" id="projectName" placeholder="請輸入專案名稱" />
       </div>
 
-      <!-- 客戶稱呼 -->
+      <!-- 收件對象（對外＝客戶稱呼、對內＝團隊稱呼） -->
       <div class="form-group">
         <label for="clientName">
-          客戶稱呼
-          <span class="hint">（例如：ABC 科技專案團隊、王先生）</span>
+          <span data-external="客戶稱呼" data-internal="收件對象">客戶稱呼</span>
+          <span class="hint"
+            data-external="（例如：ABC 科技專案團隊、王先生；空白則寫「貴團隊」）"
+            data-internal="（例如：David、產品團隊；空白則寫「各位」）"
+          >（例如：ABC 科技專案團隊、王先生；空白則寫「貴團隊」）</span>
         </label>
         <input
           type="text"
           id="clientName"
           placeholder="例如：ABC 科技專案團隊"
+          data-external-placeholder="例如：ABC 科技專案團隊"
+          data-internal-placeholder="例如：產品團隊"
         />
+      </div>
+
+      <!-- 目前狀態（只有對內） -->
+      <div class="form-group internal-only">
+        <label for="projectStatus">
+          目前狀態
+          <span class="hint">（只會出現在內部信）</span>
+        </label>
+        <select id="projectStatus">
+          <option value="">請選擇</option>
+          <option value="🟢 正常">🟢 正常</option>
+          <option value="🟡 有風險">🟡 有風險</option>
+          <option value="🔴 延遲">🔴 延遲</option>
+        </select>
       </div>
 
       <div class="section-title">本週進度說明</div>
@@ -359,16 +488,33 @@
         ></textarea>
       </div>
 
-      <!-- 下一步計畫 / 待客戶確認事項 -->
+      <!-- 風險與需要的支援（只有對內） -->
+      <div class="form-group internal-only">
+        <label for="risks">
+          風險與需要的支援
+          <span class="hint">（每行一項；只會出現在內部信，不會寄給客戶）</span>
+        </label>
+        <textarea
+          id="risks"
+          placeholder="- 第三方 API 回應偏慢，可能影響 12/18 測試時程
+- 需要設計師支援 2 天調整報表頁面"
+        ></textarea>
+      </div>
+
+      <!-- 下一步計畫（對外＝待客戶確認事項） -->
       <div class="form-group">
         <label for="nextSteps">
-          下一步計畫 / 待客戶確認事項
+          <span data-external="待客戶確認事項／下一步計畫" data-internal="下一步計畫">待客戶確認事項／下一步計畫</span>
           <span class="hint">（每行一項）</span>
         </label>
         <textarea
           id="nextSteps"
           placeholder="- 請協助確認 UAT 測試時段與參與成員名單
-- 請提供正式上線前操作教育訓練的時程偏好與參考內容"
+- 請提供教育訓練的時程偏好"
+          data-external-placeholder="- 請協助確認 UAT 測試時段與參與成員名單
+- 請提供教育訓練的時程偏好"
+          data-internal-placeholder="- 12/16 與客戶確認 UAT 時段
+- 12/17 前完成測試環境資料準備"
         ></textarea>
       </div>
 
@@ -380,54 +526,60 @@
           發信人名稱
           <span class="hint">（結尾簽名使用）</span>
         </label>
-        <input
-          type="text"
-          id="senderName"
-          placeholder="例如：專案經理 David"
-        />
+        <input type="text" id="senderName" placeholder="例如：專案經理 David" />
       </div>
 
       <!-- 結尾問候語 -->
       <div class="form-group">
         <label for="closing">
           結尾問候語
-          <span class="hint">（可自行調整）</span>
+          <span class="hint">（選填，空白則使用預設句）</span>
         </label>
         <input
           type="text"
           id="closing"
-          placeholder="例如：若有任何問題，歡迎隨時與我聯繫，謝謝。"
+          placeholder="若有任何問題，歡迎隨時與我聯繫，謝謝。"
+          data-external-placeholder="若有任何問題，歡迎隨時與我聯繫，謝謝。"
+          data-internal-placeholder="若有任何問題，歡迎隨時與我聯繫，謝謝。"
         />
       </div>
 
-      <div class="section-title">原始草稿（選填）</div>
+      <div class="section-title">補充說明（選填）</div>
 
-      <!-- 可貼上原始草稿：選擇性使用 -->
+      <!-- 補充說明：原文附在摘要後面 -->
       <div class="form-group">
         <label for="rawDraft">
-          原始專案內容 / 草稿
-          <span class="hint">（可貼雜記，PMail 會整理進摘要中）</span>
+          補充說明
+          <span class="hint">（會原文附在「專案進度摘要」後面，不會改寫）</span>
         </label>
         <textarea
           id="rawDraft"
-          placeholder="可貼上你原本寫給自己的備忘、需求彙整或簡短草稿，系統會將內容整理進信件中。"
+          placeholder="想額外補充的說明，會照你寫的原文放進信裡。"
         ></textarea>
       </div>
     </div>
 
-    <!-- ===== 動作按鈕（Mobile 友善按鈕區） ===== -->
+    <!-- ===== 動作按鈕 ===== -->
     <div class="actions">
-      <button class="primary" id="generateBtn">
+      <button class="primary" id="generateBtn" type="button">
         🚀 產生 Email
       </button>
-      <button class="secondary" id="resetBtn">
+      <button class="secondary" id="resetBtn" type="button">
         🧹 清空欄位
       </button>
     </div>
 
-    <!-- ===== 輸出結果區：Email 主旨與內文 ===== -->
+    <!-- ===== 輸出結果區 ===== -->
     <div class="output-card">
-      <div class="output-header">輸出結果（Email 樣式）</div>
+      <div class="output-header" id="outputHeader">輸出結果（對外版 Email）</div>
+
+      <!-- 內容已變更提醒 -->
+      <div class="notice notice-stale" id="staleNotice" hidden>
+        ⚠️ 內容或對象已變更，下面是舊版本。請重新按「產生 Email」。
+      </div>
+
+      <!-- 省略段落提醒 -->
+      <div class="notice notice-warn" id="omittedNotice" hidden></div>
 
       <!-- 主旨 -->
       <div class="output-subject" id="outputSubject">
@@ -435,12 +587,7 @@
       </div>
 
       <!-- 內文 -->
-      <div class="output-body" id="outputBody">
-        <span class="output-empty">
-          這裡將顯示 PMail 為你產生的專案進度回報信。<br />
-          內容會包含：主旨、問候語、專案進度摘要、已完成項目、進行中項目與預計完成時間、下一步計畫／待客戶確認事項以及結尾感謝語。
-        </span>
-      </div>
+      <div class="output-body" id="outputBody"></div>
 
       <!-- 複製工具列 -->
       <div class="output-toolbar">
@@ -449,7 +596,7 @@
         </div>
         <div class="copy-btn-row">
           <span class="status-text" id="copyStatus">已複製到剪貼簿</span>
-          <button class="secondary" id="copyBtn">
+          <button class="secondary" id="copyBtn" type="button" disabled>
             📋 複製內文
           </button>
         </div>
@@ -459,35 +606,56 @@
 
   <script>
     // ===== 取得 DOM 元素 =====
-    const projectNameInput = document.getElementById("projectName");
-    const clientNameInput = document.getElementById("clientName");
-    const summaryInput = document.getElementById("summary");
-    const completedInput = document.getElementById("completed");
-    const inProgressInput = document.getElementById("inProgress");
-    const nextStepsInput = document.getElementById("nextSteps");
-    const senderNameInput = document.getElementById("senderName");
-    const closingInput = document.getElementById("closing");
-    const rawDraftInput = document.getElementById("rawDraft");
+    const $ = (id) => document.getElementById(id);
 
-    const generateBtn = document.getElementById("generateBtn");
-    const resetBtn = document.getElementById("resetBtn");
-    const copyBtn = document.getElementById("copyBtn");
+    const fields = {
+      projectName: $("projectName"),
+      clientName: $("clientName"),
+      projectStatus: $("projectStatus"),
+      summary: $("summary"),
+      completed: $("completed"),
+      inProgress: $("inProgress"),
+      risks: $("risks"),
+      nextSteps: $("nextSteps"),
+      senderName: $("senderName"),
+      closing: $("closing"),
+      rawDraft: $("rawDraft"),
+    };
 
-    const outputSubject = document.getElementById("outputSubject");
-    const outputBody = document.getElementById("outputBody");
-    const copyStatus = document.getElementById("copyStatus");
+    const modeButtons = document.querySelectorAll(".mode-switch button");
+    const modeBadge = $("modeBadge");
+    const outputHeader = $("outputHeader");
+    const staleNotice = $("staleNotice");
+    const omittedNotice = $("omittedNotice");
+    const outputSubject = $("outputSubject");
+    const outputBody = $("outputBody");
+    const copyBtn = $("copyBtn");
+    const copyStatus = $("copyStatus");
+
+    const EMPTY_HINT =
+      '<span class="output-empty">這裡將顯示 PMail 為你產生的專案進度回報信。<br />' +
+      "只會放入你有填的內容；沒填的段落會直接省略，並在上方提醒你。</span>";
+
+    const MODE_LABEL = { external: "對外版", internal: "內部版" };
+
+    // 目前模式：external（對外／客戶）或 internal（對內／團隊）
+    let currentMode = "external";
+    // 是否已經產生過信件、信件是否已過期
+    let hasOutput = false;
 
     /**
      * 將多行文字轉換成條列字串
-     * 每行會自動加上「．」開頭，並忽略空白行
+     * 會去掉使用者自己打的「-」「•」「．」「1.」等開頭，再統一加上「- 」
      */
     function convertToBulletLines(text) {
       if (!text) return "";
       return text
         .split("\n")
-        .map((line) => line.trim())
+        .map((line) =>
+          line.trim().replace(/^([-*•．·・]|\d+[.)、])\s*/, "").trim()
+        )
         .filter((line) => line.length > 0)
-        .map((line) => "．" + line)
+        .map((line) => "- " + line)
         .join("\n");
     }
 
@@ -503,172 +671,214 @@
     }
 
     /**
-     * 產生 Email 主旨
+     * 讀取所有欄位（去掉前後空白）
      */
-    function buildSubject(projectName) {
-      const today = getTodayString();
-      const name = projectName ? projectName.trim() : "專案";
-      return `【專案進度更新】${name} - 截至 ${today}`;
+    function readFields() {
+      const data = {};
+      for (const [key, el] of Object.entries(fields)) {
+        data[key] = el.value.trim();
+      }
+      return data;
     }
 
     /**
-     * 產生 Email 內文
-     * 符合：主旨、問候語、專案進度摘要、已完成項目、
-     *       進行中項目與預計完成時間、下一步計畫／待客戶確認事項、結尾感謝語
+     * 摘要＋補充說明合併：補充說明一律原文附在後面
      */
-    function buildEmailBody({
-      projectName,
-      clientName,
-      summary,
-      completed,
-      inProgress,
-      nextSteps,
-      senderName,
-      closing,
-      rawDraft,
-    }) {
-      const today = getTodayString();
+    function buildSummary(summary, rawDraft) {
+      if (summary && rawDraft) return `${summary}\n\n補充說明：\n${rawDraft}`;
+      return summary || rawDraft;
+    }
 
-      const safeProjectName = projectName.trim() || "本專案";
-      const safeClientName = clientName.trim() || "貴團隊";
-      const safeSender = senderName.trim() || "專案負責人";
-      const safeClosing =
-        closing.trim() || "若有任何問題，歡迎隨時與我聯繫，謝謝。";
-
-      // 若沒有填摘要，但有貼草稿，就把草稿當成摘要補上
-      let summaryContent = summary.trim();
-      if (!summaryContent && rawDraft.trim()) {
-        summaryContent =
-          "以下為本週專案重點說明，依據您提供之內容整理如下：" +
-          "\n" +
-          rawDraft.trim();
-      } else if (summaryContent && rawDraft.trim()) {
-        // 若兩者都有，則在摘要後面附註草稿整理
-        summaryContent +=
-          "\n\n補充說明（依據內部草稿整理）：\n" + rawDraft.trim();
-      }
-
-      const bulletCompleted = convertToBulletLines(completed);
-      const bulletInProgress = convertToBulletLines(inProgress);
-      const bulletNextSteps = convertToBulletLines(nextSteps);
-
-      // ---- Email 內文結構 ----
+    /**
+     * 依段落清單組出內文；沒內容的段落直接省略，並記錄下來提醒使用者
+     * sections: [{ title, content }]
+     */
+    function buildSections(sections, omitted) {
+      const numerals = ["一", "二", "三", "四", "五", "六"];
       const lines = [];
-
-      // 問候語
-      lines.push(`${safeClientName}您好：`);
-      lines.push("");
-
-      // 開頭說明
-      lines.push(
-        `這封信主要向您回報「${safeProjectName}」截至 ${today} 的專案進度，以下為本週重點摘要與後續規劃說明，供您參考。`
-      );
-      lines.push("");
-
-      // 專案進度摘要
-      lines.push("一、專案進度摘要");
-      lines.push(
-        summaryContent ||
-          "本週專案整體進度穩定推進，相關項目均依原訂計畫進行中。"
-      );
-      lines.push("");
-
-      // 已完成項目
-      lines.push("二、已完成項目");
-      if (bulletCompleted) {
-        lines.push(bulletCompleted);
-      } else {
-        lines.push("．目前已完成本階段預定之主要規劃與設定項目。");
+      let index = 0;
+      for (const section of sections) {
+        if (!section.content) {
+          omitted.push(section.title);
+          continue;
+        }
+        lines.push(`${numerals[index]}、${section.title}`);
+        lines.push(section.content);
+        lines.push("");
+        index += 1;
       }
-      lines.push("");
-
-      // 進行中項目與預計完成時間
-      lines.push("三、進行中項目與預計完成時間");
-      if (bulletInProgress) {
-        lines.push(bulletInProgress);
-      } else {
-        lines.push(
-          "．相關開發與測試作業正依時程推進，若有時程調整會再第一時間與您說明。"
-        );
-      }
-      lines.push("");
-
-      // 下一步計畫 / 待客戶確認事項
-      lines.push("四、下一步計畫 / 待客戶確認事項");
-      if (bulletNextSteps) {
-        lines.push(bulletNextSteps);
-      } else {
-        lines.push("．後續將依既定時程安排正式上線前測試與教育訓練事宜。");
-      }
-      lines.push("");
-
-      // 結尾感謝語
-      lines.push(safeClosing);
-      lines.push("");
-      lines.push("此致");
-      lines.push("");
-      lines.push("敬祝 順心");
-      lines.push("");
-      lines.push(safeSender);
-
-      return lines.join("\n");
+      return lines;
     }
 
     /**
-     * 生成 Email，更新畫面
+     * 對外版（給客戶）：正式、有禮
+     * 注意：這裡完全不讀取「目前狀態」「風險與需要的支援」，確保內部資訊不會寄給客戶
+     */
+    function buildExternalEmail(d) {
+      const today = getTodayString();
+      const omitted = [];
+      const projectName = d.projectName || "本專案";
+
+      const subject = `【專案進度更新】${d.projectName || "專案"} - 截至 ${today}`;
+
+      const lines = [];
+      lines.push(`${d.clientName || "貴團隊"}您好：`);
+      lines.push("");
+      lines.push(
+        `以下說明「${projectName}」截至 ${today} 的專案進度，並列出後續規劃與需要您確認的事項，敬請參閱。`
+      );
+      lines.push("");
+
+      lines.push(
+        ...buildSections(
+          [
+            { title: "專案進度摘要", content: buildSummary(d.summary, d.rawDraft) },
+            { title: "已完成項目", content: convertToBulletLines(d.completed) },
+            { title: "進行中項目與預計完成時間", content: convertToBulletLines(d.inProgress) },
+            { title: "待您協助確認事項", content: convertToBulletLines(d.nextSteps) },
+          ],
+          omitted
+        )
+      );
+
+      lines.push(d.closing || "若有任何問題，歡迎隨時與我聯繫，謝謝。");
+      if (d.senderName) {
+        lines.push(d.senderName);
+      } else {
+        omitted.push("發信人簽名");
+      }
+
+      return { subject, body: lines.join("\n").trimEnd(), omitted };
+    }
+
+    /**
+     * 對內版（主管／團隊）：簡潔、直接，多了狀態與風險
+     */
+    function buildInternalEmail(d) {
+      const today = getTodayString();
+      const omitted = [];
+      const projectName = d.projectName || "本專案";
+
+      const subject = `【內部週報】${d.projectName || "專案"} - ${today}`;
+
+      const lines = [];
+      lines.push(`${d.clientName || "各位"}好，`);
+      lines.push("");
+      lines.push(`「${projectName}」截至 ${today} 的進度更新如下：`);
+      lines.push("");
+
+      if (d.projectStatus) {
+        lines.push(`目前狀態：${d.projectStatus}`);
+        lines.push("");
+      } else {
+        omitted.push("目前狀態");
+      }
+
+      lines.push(
+        ...buildSections(
+          [
+            { title: "本週摘要", content: buildSummary(d.summary, d.rawDraft) },
+            { title: "已完成", content: convertToBulletLines(d.completed) },
+            { title: "進行中與預計時間", content: convertToBulletLines(d.inProgress) },
+            { title: "風險與需要的支援", content: convertToBulletLines(d.risks) },
+            { title: "下一步計畫", content: convertToBulletLines(d.nextSteps) },
+          ],
+          omitted
+        )
+      );
+
+      lines.push(d.closing || "若有任何問題，歡迎隨時與我聯繫，謝謝。");
+      if (d.senderName) {
+        lines.push(d.senderName);
+      } else {
+        omitted.push("發信人簽名");
+      }
+
+      return { subject, body: lines.join("\n").trimEnd(), omitted };
+    }
+
+    /**
+     * 產生 Email，更新畫面
      */
     function generateEmail() {
-      const projectName = projectNameInput.value;
-      const clientName = clientNameInput.value;
-      const summary = summaryInput.value;
-      const completed = completedInput.value;
-      const inProgress = inProgressInput.value;
-      const nextSteps = nextStepsInput.value;
-      const senderName = senderNameInput.value;
-      const closing = closingInput.value;
-      const rawDraft = rawDraftInput.value;
+      const data = readFields();
+      const result =
+        currentMode === "internal"
+          ? buildInternalEmail(data)
+          : buildExternalEmail(data);
 
-      const subject = buildSubject(projectName);
-      outputSubject.textContent = subject;
+      outputSubject.textContent = result.subject;
+      outputBody.textContent = result.body;
+      outputHeader.textContent = `輸出結果（${MODE_LABEL[currentMode]} Email）`;
 
-      const body = buildEmailBody({
-        projectName,
-        clientName,
-        summary,
-        completed,
-        inProgress,
-        nextSteps,
-        senderName,
-        closing,
-        rawDraft,
-      });
+      if (result.omitted.length > 0) {
+        omittedNotice.textContent =
+          "📝 以下沒有填，已從信中省略：" + result.omitted.join("、");
+        omittedNotice.hidden = false;
+      } else {
+        omittedNotice.hidden = true;
+      }
 
-      outputBody.textContent = body;
+      hasOutput = true;
+      setStale(false);
     }
 
     /**
-     * 清空所有輸入與輸出
+     * 標記輸出是否過期：過期時不能複製，避免寄出舊版本
+     */
+    function setStale(isStale) {
+      staleNotice.hidden = !isStale;
+      outputBody.classList.toggle("is-stale", isStale);
+      copyBtn.disabled = !hasOutput || isStale;
+    }
+
+    function markStaleIfNeeded() {
+      if (hasOutput) setStale(true);
+    }
+
+    /**
+     * 切換對內／對外：換顏色、標籤、欄位文字；已填的內容保留
+     */
+    function setMode(mode) {
+      if (mode === currentMode) return;
+      currentMode = mode;
+
+      document.body.classList.toggle("mode-internal", mode === "internal");
+      modeButtons.forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.mode === mode));
+      });
+      modeBadge.textContent = MODE_LABEL[mode];
+
+      document.querySelectorAll("[data-external]").forEach((el) => {
+        el.textContent = el.dataset[mode];
+      });
+      document.querySelectorAll("[data-external-placeholder]").forEach((el) => {
+        el.placeholder = el.dataset[`${mode}Placeholder`];
+      });
+
+      markStaleIfNeeded();
+    }
+
+    /**
+     * 清空所有輸入與輸出（保留目前的對內／對外模式）
      */
     function resetAll() {
-      projectNameInput.value = "";
-      clientNameInput.value = "";
-      summaryInput.value = "";
-      completedInput.value = "";
-      inProgressInput.value = "";
-      nextStepsInput.value = "";
-      senderNameInput.value = "";
-      closingInput.value = "";
-      rawDraftInput.value = "";
-
+      Object.values(fields).forEach((el) => {
+        el.value = "";
+      });
       outputSubject.textContent = "（請先點選「產生 Email」）";
-      outputBody.innerHTML =
-        '<span class="output-empty">這裡將顯示 PMail 為你產生的專案進度回報信。<br />內容會包含：主旨、問候語、專案進度摘要、已完成項目、進行中項目與預計完成時間、下一步計畫／待客戶確認事項以及結尾感謝語。</span>';
+      outputBody.innerHTML = EMPTY_HINT;
+      outputHeader.textContent = "輸出結果";
+      omittedNotice.hidden = true;
+      hasOutput = false;
+      setStale(false);
     }
 
     /**
      * 複製 Email 內文到剪貼簿
      */
     async function copyBodyToClipboard() {
+      if (copyBtn.disabled) return;
       const text = outputBody.textContent.trim();
       if (!text) return;
 
@@ -684,9 +894,20 @@
     }
 
     // ===== 綁定事件 =====
-    generateBtn.addEventListener("click", generateEmail);
-    resetBtn.addEventListener("click", resetAll);
+    modeButtons.forEach((btn) => {
+      btn.addEventListener("click", () => setMode(btn.dataset.mode));
+    });
+    Object.values(fields).forEach((el) => {
+      el.addEventListener("input", markStaleIfNeeded);
+      el.addEventListener("change", markStaleIfNeeded);
+    });
+    $("generateBtn").addEventListener("click", generateEmail);
+    $("resetBtn").addEventListener("click", resetAll);
     copyBtn.addEventListener("click", copyBodyToClipboard);
+
+    // 初始畫面
+    outputBody.innerHTML = EMPTY_HINT;
+    outputHeader.textContent = "輸出結果";
   </script>
 </body>
 </html>
